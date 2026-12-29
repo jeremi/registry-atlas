@@ -14,11 +14,12 @@ Use these steps when you want to:
 ## Prerequisites
 
 - Node.js 22 or later and `pnpm` installed.
-  If you use `mise`, `mise install` covers both.
 - Rust toolchain (`cargo` on PATH).
   The first `pnpm dev` compiles Rust components to WebAssembly; without Rust installed you
   will get a `cargo not found` error.
   Install Rust from [rustup.rs](https://rustup.rs/).
+- `wasm-pack` on `PATH`. Install it with `cargo install wasm-pack --locked`
+  if needed, then check `wasm-pack --version`.
 - Optional: a running Registry Relay instance if you want to inspect live metadata.
   Atlas is run separately and is not in the Registry Lab compose topology at v0.1.
 
@@ -37,7 +38,7 @@ cd registry-atlas
 pnpm install
 ```
 
-This installs Node dependencies and prepares the Rust WASM build prerequisites.
+This installs the Node dependencies.
 The `semantic-asset-discovery-wasm` crate is compiled during the next step.
 
 ### 3. Start the development server
@@ -93,28 +94,31 @@ Serve `dist/` from any static file server alongside the proxy (`pnpm server`).
 Open `http://127.0.0.1:5177` in a browser.
 
 The Atlas workspace loads with an empty URL field.
-To confirm that the WASM engine and bundled fixtures are working:
+You can explore the bundled example without a running registry.
 
-1. Select **Bundled Registry Relay discovery** from the curated demo fixtures in the top bar.
-2. Confirm the **Overview** tab shows semantic assets, access methods, recognized metadata,
-   and follow-up evidence.
-3. Open the **Registry** tab and select a dataset.
-   Confirm the detail pane shows access methods.
-4. Open the **Capabilities** tab.
-   Confirm the social protection demo shows `farmer_status`, `disability_status`, and
-   `school_attendance` as candidate routes with evidence and review flags.
-5. Open the **Evidence** tab.
-   Confirm the recognized metadata and publisher-specific metadata appear in separate sections.
+1. Select **Bundled Registry Relay discovery**, then press **Discover**.
+2. Check the **Overview** summary.
+3. Open **Semantic assets** and select a dataset to see its access methods.
+4. Open **Evidence** and expand **Semantic discovery report**.
+   The bundled report contains 29 artifacts and 168 semantic assets.
+
+Run the strict capability query separately from the repository root.
+
+```sh
+cargo run -q -p system-capability-discovery --bin system-capability-query -- \
+  --envelope fixtures/system-capability/registry-relay-all-standards.envelope.json \
+  --demo-social-protection --pretty
+```
+
+Check the candidate routes for `farmer_status`, `disability_status`, and
+`school_attendance`. Review the evidence, gaps, and review flags before using a route.
 
 ## Troubleshooting
 
 ### WASM build fails with "wasm-pack not found"
 
-`wasm-pack` is installed by the build script.
-If it is not on `PATH`, the script at
-[`scripts/build-semantic-asset-discovery-wasm.mjs`](https://github.com/jeremi/registry-atlas/blob/main/scripts/build-semantic-asset-discovery-wasm.mjs)
-will download and run it.
-If the download fails, check your internet connection and proxy settings.
+The build script invokes `wasm-pack` directly. Check the prerequisites above,
+then run `pnpm build:wasm` before running tests on a fresh checkout.
 
 ### Proxy returns `private_network_blocked`
 

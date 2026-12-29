@@ -36,7 +36,7 @@ for the full normative contract.
 
 ## Asset envelope schema
 
-This is the JSON you get when you export from the Evidence tab or run the CLI harvest command.
+The CLI harvest command emits this JSON. The Evidence tab shows a summary.
 
 A `DiscoveryRunEnvelope` wraps a `DiscoveryReport` with host-side fetch state.
 Key fields at the envelope top level, sourced from
@@ -148,10 +148,13 @@ and confirmed by reviewing `server/index.mjs`.
 
 The workspace ships two CLI entry points you can run with `cargo`.
 
-**Harvest a registry and produce a `DiscoveryRunEnvelope`:**
+To save a `DiscoveryRunEnvelope`, replace the example URL with your approved
+public metadata endpoint. Run these commands from the repository root.
 
 ```bash
-cargo run -p semantic-asset-discovery-cli
+mkdir -p target
+cargo run -q -p semantic-asset-discovery-cli -- harvest https://example.test/metadata/catalog.json \
+  > target/registry.json
 ```
 
 **Run a capability query against an existing envelope:**
