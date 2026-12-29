@@ -11,10 +11,11 @@ Atlas does not run queries against live person-level data.
 It does not make authorization decisions.
 It is a discovery and review tool, not a data access gateway.
 
-A typical workflow: you paste the registry's metadata URL into Atlas, run discovery, browse
-the schemas and policies in the Registry tab, then open the Services tab to check which public
-services, requirements, evidence bundles, forms, providers, and data services the registry
-publishes.
+Paste the registry's metadata URL into Atlas and run discovery. Browse datasets in
+**Semantic assets** and check **Evidence** for policy and SHACL indicators.
+To inspect individual entries, [save a CLI harvest](./reference.md#cli-quick-reference)
+and look for `json_schema` and `shacl` in `report.artifacts` and `policy` in `report.assets`.
+Open **Services** to review public services, requirements, evidence bundles and providers.
 If a route is present, Atlas shows the endpoint URL and the relation evidence to take into your
 integration code.
 
@@ -43,21 +44,20 @@ URL), Atlas performs discovery in layers:
    (Core Public Service Vocabulary Application Profile (CPSV-AP) service catalogues,
    distributions, SHACL shapes, JSON Schema files, ODRL policies, OGC API Records landing pages,
    OpenAPI descriptions, and form schemas).
-2. The Rust-compiled WASM core classifies each fetched artifact into a `SemanticAsset` kind:
-   `catalog`, `public_service`, `requirement`, `evidence_type`, `evidence_type_list`,
-   `form`, `data_service`, `dataset`, `distribution`, `json_schema`, `shacl`, `policy`,
-   `open_api`, `api_description`, `class`, or `metadata_index`.
+2. The Rust-compiled WASM core classifies each artifact and extracts semantic assets.
+   For example, a JSON Schema document can produce a `class` asset and a SHACL
+   document can produce a `shape_graph` asset.
 3. The results are assembled into a `DiscoveryReport`, the portable evidence contract the
    service-first navigation and strict matching layers consume.
 
 The UI presents the discovered material across four workspace tabs:
 
 - **Overview**: discovery summary, recognized profiles, validation status, and gaps.
-- **Registry**: searchable list of discovered datasets, services, distributions, and catalogs.
+- **Semantic assets**: datasets and access methods grouped by inferred URI matches.
 - **Services**: service-first graph over CPSV-AP public services, Core Criterion and Core Evidence
   Vocabulary (CCCEV) requirements, grouped evidence options, providers, access services, forms,
   and gaps.
-- **Evidence**: raw `DiscoveryReport` JSON, artifact tree, and a comparison view that separates
+- **Evidence**: a discovery report summary, source artifacts, and a comparison view that separates
   core-recognized metadata from publisher-specific metadata.
 
 The comparison view offers three modes: `core` (only DCAT-standard recognized fields),
@@ -173,21 +173,30 @@ The key fixture files are:
 - [`fixtures/system-capability/registry-relay-all-standards.report.json`](https://github.com/jeremi/registry-atlas/blob/main/fixtures/system-capability/registry-relay-all-standards.report.json):
   a `DiscoveryReport` with all known asset kinds represented.
 
-You can export the raw report JSON from the Evidence tab and use it with the CLI for offline
-analysis.
-The full schema is in [Registry Atlas reference](./reference.md).
+For offline analysis, see the [capability query example](./run-locally.md#verification)
+and the [report format](./reference.md#asset-envelope-schema).
 
-## When to use Atlas vs. Relay or Notary
+## Publication and Discovery
 
-Use Atlas when you want to inspect what a registry publishes before you write integration code.
-For live queries against person-level data or runtime API calls, use Registry Relay or
-Registry Notary directly.
+Atlas inspects published metadata. You can point it directly at a DCAT catalogue
+from an independent publisher. The following Registry Stack tools are optional
+and work independently.
+
+- **Registry Manifest** is a publishing toolkit. Developers can prepare, validate
+  and publish standard descriptions offline.
+- **Registry Discovery** is a technical building block for applications that
+  search for candidate providers across sources an operator approves. Publishers
+  can use their own tools to produce supported standard descriptions.
+
+A listing grants no access. To request an answer from **Registry Evidence**, use
+the provider's API with the required authorization. Atlas only shows the
+information in the published description.
 
 ## Relationship to Registry Lab
 
-Registry Lab runs Registry Relay, Registry Notary, live Postgres and Zitadel services, the private
-OpenFn sidecar path, the static metadata publisher, and demo clients together in a single
-`docker compose up`.
+The v0.1 Registry Lab example uses Registry Relay and Registry Notary.
+The [service fixture](../fixtures/service-first/health-linked-child-support.cpsv-ap.jsonld)
+retains the original provider identifiers and endpoints.
 Atlas is not included in the Registry Lab compose topology at v0.1.
 To use Atlas with the Registry Lab demo, start Atlas separately with `pnpm dev` and point its
 URL field at `http://127.0.0.1:4331/metadata/cpsv-ap.jsonld`, or use the curated

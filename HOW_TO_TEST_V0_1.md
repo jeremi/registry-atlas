@@ -239,17 +239,10 @@ http://127.0.0.1:5177
 
 Bundled fixture smoke:
 
-1. Load `Bundled Registry Relay discovery`.
-2. Confirm the overview shows semantic assets, access methods, recognized
-   metadata, and follow-up evidence.
-3. Open `Registry` and select a semantic asset.
-4. Confirm the detail pane shows access methods for that asset.
-5. Open `Capabilities`.
-6. Confirm the social protection demo shows farmer status, disability status,
-   and school attendance as candidate routes with evidence and review flags.
-7. Open `Evidence`.
-8. Confirm recognized metadata artifacts and publisher-specific metadata are
-   separated.
+Follow the [standalone verification steps](docs/run-locally.md#verification)
+to check the bundled discovery report in the browser and run the social
+protection query from the CLI. In `Evidence`, confirm that recognized
+metadata artifacts and publisher-specific metadata are separated.
 
 Live Registry Relay smoke:
 

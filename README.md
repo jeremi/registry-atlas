@@ -4,8 +4,13 @@
 
 Registry Atlas is a standards-first workbench for inspecting published
 catalogue and registry discovery artifacts.
+See [Publication and Discovery](docs/overview.md#publication-and-discovery)
+for how Atlas relates to publishing and provider search.
 
 ## Run
+
+Follow the [local setup guide](docs/run-locally.md) to install Node.js 22+,
+pnpm, Rust and `wasm-pack`. You can try the bundled example without a live registry.
 
 ```bash
 pnpm install

@@ -81,44 +81,39 @@ not necessarily that the registry does not publish it.
 The artifact may be behind an auth-required endpoint, may use a content type the proxy
 does not accept, or may be linked incorrectly.
 
-### 6. Browse discovered assets in the Registry tab
+### 6. Browse discovered assets in the Semantic assets tab
 
-Open the **Registry** tab for a searchable list of discovered datasets, data services,
-distributions, and catalogs.
+Open **Semantic assets**, select a dataset and check **Access methods**.
+Atlas infers this grouping by matching a distribution or service URI or its
+endpoint URL against dataset URI prefixes. A published link can be missing
+from the list, and a match alone does not prove the publisher declared it.
 
-Select an asset to open its detail pane.
-The detail pane shows:
+To verify a link, check the source catalogue or [save a CLI harvest](./reference.md#cli-quick-reference).
+In a v2 report, find the dataset URI in `report.relations` as the subject of
+`dcat:distribution`. Follow the object URI to the distribution and check its
+`dcat:accessURL`, if declared.
 
-- The asset kind (for example, `dataset`, `data_service`, `distribution`).
-- Recognized metadata fields (title, description, publisher, conformsTo, license).
-- Access methods: endpoint URLs, supported media types, authorization hints.
-- Links to discovered schemas and SHACL shapes associated with this asset.
+### 7. Trace a public service to its evidence providers
 
-### 7. View schemas, policies, and evidence offerings
-
-From the Registry tab or the Evidence tab, select a `json_schema`, `shacl`, or `policy` asset
-to see the raw parsed document.
-
-For SHACL shapes, Atlas shows the properties and constraints defined in the shape.
-For JSON Schema files, Atlas shows the draft version and the declared properties.
-For ODRL policy documents, Atlas shows the offer terms and constraints.
+Open **Services** for a source that publishes CPSV-AP and CCCEV descriptions.
+Check the authority and each requirement. For an evidence option, look for
+the named providers and access services. A missing route means the description
+did not establish that link. A dataset alone does not establish a public service.
 
 ### 8. Run a strict capability query
 
-Open the **Capabilities** tab.
+Run the [bundled command-line example](./run-locally.md#verification) to try
+the strict matcher. For your own source, [save a harvest](./reference.md#cli-quick-reference)
+and pass the saved JSON file to `--envelope`. This example looks for the exact
+label `Farmer` in that file.
 
-The capability query panel accepts one or more **information needs**.
-Each need requires at least one accepted term: a label, an IRI, or a field name that the strict
-matcher is allowed to compare against discovered metadata.
+```sh
+cargo run -q -p system-capability-discovery --bin system-capability-query -- \
+  --envelope target/registry.json --need farmer_status label Farmer --pretty
+```
 
-Use exact terms from the registry's metadata; the engine does not guess.
-See [Registry Atlas reference](./reference.md) for the full canonicalization rules.
-
-For example, to check whether the registry publishes farmer registration status:
-
-- Add a need named `farmer_status`.
-- Add a required term with label `Farmer` (or the IRI published in the registry's DCAT catalog
-  or SHACL shapes).
+Use terms from the published metadata.
+See [Registry Atlas reference](./reference.md) for the canonicalization rules.
 
 The engine produces candidate routes for each matched need.
 Each candidate route includes:
@@ -138,9 +133,9 @@ a test call directly against the registry (with whatever authorization your inte
 The gaps listed on the route (for example, `LegalBasisUnknown`) tell you what you still need
 to confirm before putting the route into production code.
 
-### 9. Inspect raw evidence
+### 9. Inspect the evidence trail
 
-Open the **Evidence** tab to see the full `DiscoveryReport` JSON and the artifact tree.
+Open **Evidence** to inspect the metadata trail and expand **Semantic discovery report** for a summary.
 
 The comparison view lets you separate:
 
@@ -148,17 +143,15 @@ The comparison view lets you separate:
 - `publisher` view: registry-specific metadata that Atlas found but did not map to a standard term.
 - `diff` view: side-by-side comparison of the two.
 
-You can copy the raw report JSON and use it with the CLI for offline analysis.
-
 ## Verification
 
 After completing the steps, confirm:
 
 - The Overview tab shows at least one catalog asset and no parse errors.
-- The Registry tab lists datasets or data services.
-- The Capabilities tab returns candidate routes for at least one need when the registry
+- The Semantic assets tab lists datasets or data services.
+- The capability query returns candidate routes for at least one need when the registry
   publishes metadata with the terms you queried.
-- The Evidence tab shows the `DiscoveryReport` JSON with a non-zero `asset_count`.
+- The Evidence tab shows the report summary with a non-zero semantic asset count.
 
 For the Registry Relay all-standards demo, the expected summary is 168 assets across 29 artifacts,
 broken down as follows: 1 `api_description`, 3 `catalog`, 22 `class`, 44 `data_service`,
@@ -187,7 +180,7 @@ RDF/XML and N-Quads are not yet supported.
 ### Capability query returns no matches
 
 The strict engine requires exact term matches after canonicalization.
-Open the **Evidence** tab and browse the `DiscoveryReport` assets to find the exact labels,
+Browse the harvested report assets to find the exact labels,
 IRIs, or field names the registry publishes.
 Use those values as your query terms.
 
