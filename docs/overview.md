@@ -11,10 +11,11 @@ Atlas does not run queries against live person-level data.
 It does not make authorization decisions.
 It is a discovery and review tool, not a data access gateway.
 
-A typical workflow: you paste the registry's metadata URL into Atlas, run discovery, browse
-the schemas and policies in the Semantic assets tab, then open the Services tab to check which public
-services, requirements, evidence bundles, forms, providers, and data services the registry
-publishes.
+Paste the registry's metadata URL into Atlas and run discovery. Browse datasets in
+**Semantic assets** and check **Evidence** for policy and SHACL indicators.
+To inspect individual entries, [save a CLI harvest](./reference.md#cli-quick-reference)
+and look for `json_schema` and `shacl` in `report.artifacts` and `policy` in `report.assets`.
+Open **Services** to review public services, requirements, evidence bundles and providers.
 If a route is present, Atlas shows the endpoint URL and the relation evidence to take into your
 integration code.
 
@@ -43,17 +44,16 @@ URL), Atlas performs discovery in layers:
    (Core Public Service Vocabulary Application Profile (CPSV-AP) service catalogues,
    distributions, SHACL shapes, JSON Schema files, ODRL policies, OGC API Records landing pages,
    OpenAPI descriptions, and form schemas).
-2. The Rust-compiled WASM core classifies each fetched artifact into a `SemanticAsset` kind:
-   `catalog`, `public_service`, `requirement`, `evidence_type`, `evidence_type_list`,
-   `form`, `data_service`, `dataset`, `distribution`, `json_schema`, `shacl`, `policy`,
-   `open_api`, `api_description`, `class`, or `metadata_index`.
+2. The Rust-compiled WASM core classifies each artifact and extracts semantic assets.
+   For example, a JSON Schema document can produce a `class` asset and a SHACL
+   document can produce a `shape_graph` asset.
 3. The results are assembled into a `DiscoveryReport`, the portable evidence contract the
    service-first navigation and strict matching layers consume.
 
 The UI presents the discovered material across four workspace tabs:
 
 - **Overview**: discovery summary, recognized profiles, validation status, and gaps.
-- **Semantic assets**: datasets and their published distributions and data services.
+- **Semantic assets**: datasets and access methods grouped by inferred URI matches.
 - **Services**: service-first graph over CPSV-AP public services, Core Criterion and Core Evidence
   Vocabulary (CCCEV) requirements, grouped evidence options, providers, access services, forms,
   and gaps.

@@ -83,9 +83,15 @@ does not accept, or may be linked incorrectly.
 
 ### 6. Browse discovered assets in the Semantic assets tab
 
-Open **Semantic assets**, select a dataset and check **Access methods** for
-the distributions and data services the publisher linked to it. Select an
-access method to inspect its metadata and any declared endpoint.
+Open **Semantic assets**, select a dataset and check **Access methods**.
+Atlas infers this grouping by matching a distribution or service URI or its
+endpoint URL against dataset URI prefixes. A published link can be missing
+from the list, and a match alone does not prove the publisher declared it.
+
+To verify a link, check the source catalogue or [save a CLI harvest](./reference.md#cli-quick-reference).
+In a v2 report, find the dataset URI in `report.relations` as the subject of
+`dcat:distribution`. Follow the object URI to the distribution and check its
+`dcat:accessURL`, if declared.
 
 ### 7. Trace a public service to its evidence providers
 
